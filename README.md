@@ -50,17 +50,20 @@ Atlas is a browser app (Vite + Knockout.js), so configuration happens in two dif
 
 ## Building the container image
 
-`build.sh` produces a multi-arch (`linux/amd64` + `linux/arm64`) image with podman, so a build
-on an Apple Silicon machine runs on the AMD64 deployment hosts. It tags three names — the
+`build.sh` produces a multi-arch (`linux/amd64` + `linux/arm64`) image with Apple's `container`,
+so a build on an Apple Silicon machine runs on the AMD64 deployment hosts. It tags three names — the
 `package.json` version, that version plus the short git SHA, and `latest` — and pushes only when
 asked:
 
 ```bash
 ./build.sh            # build only; nothing leaves this machine
-PUSH=1 ./build.sh     # build and push to chi-tools.uc.edu
+PUSH=1 ./build.sh     # build, scan and push to chi-tools.uc.edu
 ```
 
-Pushing needs a one-time `podman login chi-tools.uc.edu`. Pushes from a dirty working tree are
+Pushing needs a one-time `container registry login chi-tools.uc.edu` (from a desktop terminal) and
+`skopeo login chi-tools.uc.edu`, plus trivy and syft. Fixable HIGH/CRITICAL findings
+stop a push (override with `SCAN=warn`), and so does a version already in the registry.
+`PRERELEASE=1` pushes only the version-plus-SHA tag. Pushes from a dirty working tree are
 refused (override with `FORCE=1`), since a `latest` built from uncommitted code can't be
 reproduced. Overrides: `REGISTRY`, `PLATFORMS` (e.g. `PLATFORMS=linux/arm64` for a fast
 local-only build).
@@ -71,7 +74,7 @@ architecture-neutral, so both architectures share it. Only the nginx runtime lay
 ## Running with Docker
 
 ```bash
-podman run --rm -p 8080:8080 \
+container run --rm -p 8080:8080 \
   -e WEBAPI_URL=http://my-webapi-host:8080/WebAPI/ \
   -e ATLAS_INSTANCE_NAME="My Instance" \
   chi-tools.uc.edu/atlas:latest

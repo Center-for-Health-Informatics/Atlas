@@ -97,7 +97,7 @@ Strings use `ko.i18n('key', 'default English text')` throughout the codebase. Lo
 
 ### Build
 
-`build.sh` builds the container image for `linux/amd64` and `linux/arm64` at once. The Dockerfile's builder stage is pinned to `--platform=$BUILDPLATFORM` so npm and Vite run natively on the build host rather than under QEMU — valid **only** because the Vite output (JS/CSS/HTML) is architecture-neutral and both target images can share it. Don't copy that trick to a project with native modules; the sibling `webapi` repo, for instance, must build `node_modules` per target architecture.
+`build.sh` builds the container image for `linux/amd64` and `linux/arm64` at once. The Dockerfile's builder stage is pinned to `--platform=$BUILDPLATFORM` so npm and Vite run natively on the build host rather than under emulation — valid **only** because the Vite output (JS/CSS/HTML) is architecture-neutral and both target images can share it. Don't copy that trick to a project with native modules; the sibling `webapi` repo, for instance, must build `node_modules` per target architecture.
 
 `npm run build` / `build:dev` / `build:docker` all run **`vite build`** (see `vite.config.js`).
 

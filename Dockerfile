@@ -9,7 +9,7 @@
 # target platform: everything this stage emits is a Vite bundle -- JS, CSS,
 # HTML, gzip -- which is architecture-neutral. So when cross-building the
 # linux/amd64 image from an arm64 Mac, npm and vite run *natively* instead of
-# under QEMU, and both architectures share one build. Only the nginx runtime
+# under emulation, and both architectures share one build. Only the nginx runtime
 # stage below is genuinely per-architecture.
 FROM --platform=$BUILDPLATFORM docker.io/library/node:lts-slim AS builder
 
@@ -57,7 +57,7 @@ RUN find . -type f "(" \
 # build both resolve to whatever one architecture the digest names, and the
 # mismatch shows up only at run time on the deployment host. Verify before
 # bumping:
-#     podman manifest inspect docker.io/nginxinc/nginx-unprivileged@sha256:...
+#     skopeo inspect --raw docker://docker.io/nginxinc/nginx-unprivileged@sha256:...
 # and check for `"mediaType": "application/vnd.oci.image.index.v1+json"` with
 # both amd64 and arm64 entries.
 FROM docker.io/nginxinc/nginx-unprivileged:1.28.0-bookworm@sha256:cd33960e98e93d4d63385790ff7f8f5bf2ca95184c581b7f42ae8aea1139fbfc
